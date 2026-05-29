@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import type { BudgetLevel, Guide, TravelStyle, TravelerType, TripForm } from "@/app/types";
 
+declare const pendo: { track: (event: string, properties?: Record<string, unknown>) => void };
+
 type WeatherDay = {
   date: string;
   maxTemp: number;
@@ -66,6 +68,13 @@ function saveToHistory(destination: string, guide: Guide) {
   };
   const updated = [newEntry, ...entries].slice(0, MAX_HISTORY);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  if (typeof pendo !== "undefined") {
+    pendo.track("guide_saved_to_history", {
+      destination,
+      guideTitle: guide.title,
+      totalHistoryCount: updated.length
+    });
+  }
   return updated;
 }
 
@@ -265,12 +274,36 @@ export default function Home() {
     setWeather(null);
     setStreamStatus("Starting up...");
 
+    if (typeof pendo !== "undefined") {
+      pendo.track("trip_form_submitted", {
+        destination: form.destination,
+        departureCity: form.departureCity,
+        days: form.days,
+        travelers: form.travelers,
+        budget: form.budget,
+        styles: form.styles.join(", "),
+        startDate: form.startDate || "",
+        endDate: form.endDate || "",
+        hasSpecialRequirements: Boolean(form.specialRequirements),
+        styleCount: form.styles.length
+      });
+    }
+
     // Fetch weather in parallel
     if (form.startDate && form.endDate) {
       setWeatherLoading(true);
       fetchWeather(form.destination, form.startDate, form.endDate).then((w) => {
         setWeather(w);
         setWeatherLoading(false);
+        if (w && typeof pendo !== "undefined") {
+          pendo.track("weather_forecast_loaded", {
+            destination: form.destination,
+            startDate: form.startDate,
+            endDate: form.endDate,
+            forecastDays: w.days.length,
+            timezone: w.timezone
+          });
+        }
       });
     }
 
@@ -292,6 +325,20 @@ export default function Home() {
         const payload = await response.json();
         setGuide(payload.guide);
         setDemo(Boolean(payload.demo));
+        if (typeof pendo !== "undefined") {
+          pendo.track("guide_generated", {
+            destination: form.destination,
+            departureCity: form.departureCity,
+            days: form.days,
+            travelers: form.travelers,
+            budget: form.budget,
+            styles: form.styles.join(", "),
+            startDate: form.startDate || "",
+            endDate: form.endDate || "",
+            isDemo: Boolean(payload.demo),
+            generationMode: "non-streaming"
+          });
+        }
         return;
       }
 
@@ -325,6 +372,20 @@ export default function Home() {
                 const updated = saveToHistory(form.destination, msg.guide);
                 setHistory(updated);
               }
+              if (typeof pendo !== "undefined") {
+                pendo.track("guide_generated", {
+                  destination: form.destination,
+                  departureCity: form.departureCity,
+                  days: form.days,
+                  travelers: form.travelers,
+                  budget: form.budget,
+                  styles: form.styles.join(", "),
+                  startDate: form.startDate || "",
+                  endDate: form.endDate || "",
+                  isDemo: Boolean(msg.demo),
+                  generationMode: "streaming"
+                });
+              }
             }
           } catch (parseErr) {
             if (parseErr instanceof Error && parseErr.message !== "Unexpected token") {
@@ -334,7 +395,19 @@ export default function Home() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "We couldn't generate your guide. Please try again.");
+      const errorMessage = err instanceof Error ? err.message : "We couldn't generate your guide. Please try again.";
+      setError(errorMessage);
+      if (typeof pendo !== "undefined") {
+        pendo.track("guide_generation_failed", {
+          destination: form.destination,
+          departureCity: form.departureCity,
+          days: form.days,
+          travelers: form.travelers,
+          budget: form.budget,
+          styles: form.styles.join(", "),
+          errorMessage: errorMessage.substring(0, 100)
+        });
+      }
     } finally {
       setLoading(false);
       setStreamStatus("");
@@ -356,6 +429,14 @@ export default function Home() {
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
+    }
+    if (typeof pendo !== "undefined") {
+      pendo.track("guide_copied_to_clipboard", {
+        destination: form.destination,
+        guideTitle: guide.title,
+        textLength: text.length,
+        itineraryDays: guide.itinerary.length
+      });
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
@@ -406,6 +487,14 @@ export default function Home() {
       });
 
     doc.save(`${guide.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "travel-guide"}.pdf`);
+    if (typeof pendo !== "undefined") {
+      pendo.track("guide_exported_pdf", {
+        destination: form.destination,
+        guideTitle: guide.title,
+        itineraryDays: guide.itinerary.length,
+        hasWeatherData: Boolean(weather)
+      });
+    }
   }
 
   function loadGuideFromHistory(entry: HistoryEntry) {
@@ -414,18 +503,41 @@ export default function Home() {
     setWeather(null);
     setShowHistory(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof pendo !== "undefined") {
+      pendo.track("guide_loaded_from_history", {
+        destination: entry.destination,
+        guideTitle: entry.guide.title,
+        savedAt: entry.savedAt,
+        historyEntryAge: Math.round((Date.now() - new Date(entry.savedAt).getTime()) / 86400000)
+      });
+    }
   }
 
   function deleteHistoryEntry(id: string) {
+    const entry = history.find((e) => e.id === id);
     const updated = history.filter((e) => e.id !== id);
     setHistory(updated);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+    if (typeof pendo !== "undefined") {
+      pendo.track("history_entry_deleted", {
+        destination: entry?.destination || "",
+        guideTitle: entry?.guide.title || "",
+        savedAt: entry?.savedAt || "",
+        remainingHistoryCount: updated.length
+      });
+    }
   }
 
   function clearHistory() {
+    const clearedCount = history.length;
     setHistory([]);
     localStorage.removeItem(HISTORY_KEY);
     setShowHistory(false);
+    if (typeof pendo !== "undefined") {
+      pendo.track("history_cleared", {
+        clearedCount
+      });
+    }
   }
 
   return (

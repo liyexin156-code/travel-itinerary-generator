@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-playfair: "Playfair Display";
+  --font-inter: "Inter";
+  color: #1e2521;
+  background: #f7f1e7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(247, 241, 231, 0.72), rgba(255, 251, 243, 0.95) 34rem),
+    #f7f1e7;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #183f35;
+  color: #fffbf3;
+}
+
+.magazine-card {
+  border: 1px solid rgba(24, 63, 53, 0.12);
+  background: rgba(255, 251, 243, 0.88);
+  box-shadow: 0 20px 60px rgba(24, 63, 53, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid rgba(30, 37, 33, 0.16);
+  background: rgba(255, 251, 243, 0.9);
+  color: #1e2521;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.field:focus {
+  border-color: #183f35;
+  box-shadow: 0 0 0 4px rgba(24, 63, 53, 0.12);
+  background: #fffdf8;
+}
+
+.print-guide {
+  color: #1e2521;
+  background: #fffdf8;
+}
+
+.travel-spinner {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 63, 53, 0.18);
+  border-top-color: #183f35;
+  animation: spin 950ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

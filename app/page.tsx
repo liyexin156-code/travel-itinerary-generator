@@ -398,7 +398,7 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-lg leading-8 text-linen/88">Build a researched, printable itinerary with daily plans, restaurants, stays, transport, costs, and local reminders.</p>
           </div>
 
-          <div className="magazine-card rounded-2xl p-6 sm:p-8">
+          <div className="magazine-card rounded-2xl p-6 sm:p-8 w-full">
             <form onSubmit={generateGuide} className="grid gap-5">
               <label>
                 <span className="mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-forest/70">Destination</span>

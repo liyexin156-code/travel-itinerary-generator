@@ -384,7 +384,7 @@ export default function Home() {
       <section className="relative min-h-[760px] overflow-hidden bg-forest text-linen">
         <div className="absolute inset-0 bg-cover bg-center opacity-70" style={{ backgroundImage: `url(${heroImage}), url(${fallbackHeroImage})` }} aria-hidden="true" />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/35 to-cream" />
-        <div className="relative mx-auto grid min-h-[760px] max-w-7xl items-end gap-10 px-5 pb-14 pt-8 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:px-10">
+        <div className="relative mx-auto grid min-h-[760px] max-w-7xl items-end gap-10 px-5 pb-14 pt-8 sm:px-8 lg:grid-cols-2 lg:px-10">
           <div className="pb-3">
             <p className="mb-4 flex items-center justify-between text-sm uppercase tracking-[0.28em] text-sand">
               <span className="flex items-center gap-2"><Compass size={17} /> Atlas & Ember</span>
